@@ -12,17 +12,20 @@
  * Integrity is checked by scripts/verify-harness.mjs (pre-commit, pre-push, CI).
  * ===================== /AI-COACH-RULES =====================
  */
+
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App.tsx';
+import './index.css';
+import App from './App.tsx';
+import ErrorBoundary from './components/ErrorBoundary.tsx';
+import { LocationsProvider } from './state/LocationsProvider.tsx';
 
-const rootElement = document.querySelector('#root');
-if (!rootElement) {
-  throw new Error('Root element #root was not found in index.html');
-}
-
-createRoot(rootElement).render(
+createRoot(document.querySelector('#root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <LocationsProvider>
+        <App />
+      </LocationsProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );

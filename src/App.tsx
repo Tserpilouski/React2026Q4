@@ -1,20 +1,45 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
-export function App() {
+import { CrashButton } from './components/CrashButton';
+import { SavedLocations } from './components/SavedLocations';
+import { SearchBar } from './components/SearchBar';
+import { SearchResults } from './components/SearchResults';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+import { toSavedLocation } from './lib/savedLocation';
+import { useLocations, useLocationsDispatch } from './state/useLocations';
+
+export default function App() {
+  const { search, status, result, error } = useWeatherSearch();
+  const locations = useLocations();
+  const dispatch = useLocationsDispatch();
+
+  const candidate = result ? toSavedLocation(result) : null;
+  const isSaved = candidate !== null && locations.some((item) => item.id === candidate.id);
+
+  function handleSave() {
+    if (candidate) dispatch({ type: 'add', location: candidate });
+  }
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+    <main className="app">
+      <header>
+        <h1>Weather dashboard</h1>
+        <CrashButton />
+      </header>
+
+      <section className="card" aria-label="Search">
+        <SearchBar onSearch={search} disabled={status === 'loading'} />
+      </section>
+
+      <section aria-label="Results" aria-live="polite">
+        <SearchResults
+          status={status}
+          result={result}
+          error={error}
+          isSaved={isSaved}
+          onSave={handleSave}
+        />
+      </section>
+
+      <SavedLocations />
     </main>
   );
 }
