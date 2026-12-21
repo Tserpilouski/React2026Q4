@@ -1,0 +1,6 @@
+import { expect, test } from '@playwright/test';
+
+test('app loads and shows the starting heading', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /character catalog/iu })).toBeVisible();
+});
